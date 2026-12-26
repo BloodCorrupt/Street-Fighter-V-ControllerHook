@@ -26,6 +26,18 @@ A PySide6 GUI controller tester, Player 1 picker, and native XInput proxy DLL fo
    - Test your controllers and click **Set as P1** (or **Auto-Detect P1**).
    - Click **LAUNCH STREET FIGHTER V WITH HOOK**.
 
+## Build from Source
+- **Build only the Rust XInput Proxy DLL (`sfv_xinput_proxy.dll`):**
+  ```powershell
+  .\build_proxy.bat
+  # or .\build_proxy.ps1
+  ```
+- **Build everything (`sfv_xinput_proxy.dll`, `SFVControllerHooker.exe`, and `SFV_ControllerHooker_Setup.exe`):**
+  ```powershell
+  .\build_all.bat
+  # or .\build_all.ps1
+  ```
+
 ## Credits & License
 - Compatible with setups using [dantarion/SF5DInput](https://github.com/dantarion/SF5DInput) (MIT Licensed).
 - Licensed under the [MIT License](LICENSE).

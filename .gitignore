@@ -9,6 +9,10 @@
 !sfv.py
 !installer.py
 !build_exe.py
+!build_proxy.bat
+!build_proxy.ps1
+!build_all.bat
+!build_all.ps1
 !xinput_proxy.rs
 !xinput_proxy.def
 !sfv_xinput_proxy.dll
