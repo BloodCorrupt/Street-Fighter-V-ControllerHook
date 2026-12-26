@@ -1,0 +1,14 @@
+# Ignore all Street Fighter V game files, saves, logs, and runtime artifacts
+*
+
+# Track only SFV Controller Hooker project files
+!.gitignore
+!LICENSE
+!README.md
+!requirements.txt
+!sfv.py
+!installer.py
+!build_exe.py
+!xinput_proxy.rs
+!xinput_proxy.def
+!sfv_xinput_proxy.dll
