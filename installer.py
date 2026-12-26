@@ -163,10 +163,16 @@ class InstallerWindow(QMainWindow):
         olay.addWidget(self.chk_rebuild)
 
         self.chk_install_dlls = QCheckBox(
-            "Pre-install XInput Proxy DLLs (xinput1_3.dll & xinput1_4.dll) into StreetFighterV\\Binaries\\Win64\\ (backs up originals)"
+            "Install XInput Proxy DLLs (xinput1_3.dll & xinput1_4.dll) into StreetFighterV\\Binaries\\Win64\\"
         )
         self.chk_install_dlls.setChecked(True)
         olay.addWidget(self.chk_install_dlls)
+
+        self.chk_sf5dinput = QCheckBox(
+            "Bundle SF5DInput (MIT, dantarion/SF5DInput) for DirectInput restore / fallback"
+        )
+        self.chk_sf5dinput.setChecked(True)
+        olay.addWidget(self.chk_sf5dinput)
 
         self.chk_install_app = QCheckBox(
             "Install SFVControllerHooker.exe (or sfv.py + launcher) into game folder"
@@ -254,6 +260,9 @@ class InstallerWindow(QMainWindow):
         proxy_dll = os.path.join(RESOURCE_DIR, "sfv_xinput_proxy.dll")
         if not os.path.isfile(proxy_dll):
             proxy_dll = os.path.join(SOURCE_DIR, "sfv_xinput_proxy.dll")
+        sf5dinput_dll = os.path.join(RESOURCE_DIR, "sf5dinput_xinput.dll")
+        if not os.path.isfile(sf5dinput_dll):
+            sf5dinput_dll = os.path.join(SOURCE_DIR, "sf5dinput_xinput.dll")
 
         # 1. Optional Rust rebuild
         if self.chk_rebuild.isChecked():
@@ -314,6 +323,10 @@ class InstallerWindow(QMainWindow):
                 dst_dll = os.path.join(target, "sfv_xinput_proxy.dll")
                 if os.path.abspath(proxy_dll).lower() != os.path.abspath(dst_dll).lower():
                     shutil.copy2(proxy_dll, dst_dll)
+                if self.chk_sf5dinput.isChecked() and os.path.isfile(sf5dinput_dll):
+                    dst_dinput = os.path.join(target, "sf5dinput_xinput.dll")
+                    if os.path.abspath(sf5dinput_dll).lower() != os.path.abspath(dst_dinput).lower():
+                        shutil.copy2(sf5dinput_dll, dst_dinput)
                 self.log(f"[Install] Copied sfv_xinput_proxy.dll -> {target}")
                 launch_target = dst_exe
             else:
@@ -353,6 +366,9 @@ class InstallerWindow(QMainWindow):
                 if os.path.isfile(dst) and not os.path.isfile(bak):
                     shutil.copy2(dst, bak)
                     self.log(f"[DLL] Backed up {dll_name} -> {dll_name}.sfv_orig")
+                elif not os.path.isfile(bak) and self.chk_sf5dinput.isChecked() and os.path.isfile(sf5dinput_dll):
+                    shutil.copy2(sf5dinput_dll, bak)
+                    self.log(f"[DLL] Seeded SF5DInput -> {dll_name}.sfv_orig")
                 shutil.copy2(proxy_dll, dst)
                 self.log(f"[DLL] Installed proxy -> {dst}")
 
@@ -361,6 +377,11 @@ class InstallerWindow(QMainWindow):
                 with open(map_ini, "w", encoding="utf-8") as f:
                     f.write("0=0\n1=1\n2=2\n3=3\n")
                 self.log(f"[DLL] Created default {map_ini}")
+        elif self.chk_sf5dinput.isChecked() and os.path.isfile(sf5dinput_dll):
+            for dll_name in ("xinput1_3.dll", "xinput1_4.dll"):
+                dst = os.path.join(win64_dir, dll_name)
+                shutil.copy2(sf5dinput_dll, dst)
+                self.log(f"[DLL] Installed SF5DInput -> {dst}")
 
         self.log("[Done] Installation complete! Run 'Launch SFV Controller Hooker.bat' to play.")
         QMessageBox.information(

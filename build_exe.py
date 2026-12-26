@@ -57,9 +57,10 @@ def main() -> None:
 
     hooker_exe = os.path.join(DIST, "SFVControllerHooker.exe")
     proxy_dll = os.path.join(ROOT, "sfv_xinput_proxy.dll")
+    sf5dinput_dll = os.path.join(ROOT, "sf5dinput_xinput.dll")
 
-    # 2. Build self-contained SFV_ControllerHooker_Setup.exe bundling both payloads
-    run([
+    # 2. Build self-contained SFV_ControllerHooker_Setup.exe bundling all payloads
+    cmd = [
         sys.executable,
         "-m",
         "PyInstaller",
@@ -74,8 +75,11 @@ def main() -> None:
         f"{hooker_exe};.",
         "--add-data",
         f"{proxy_dll};.",
-        os.path.join(ROOT, "installer.py"),
-    ])
+    ]
+    if os.path.isfile(sf5dinput_dll):
+        cmd.extend(["--add-data", f"{sf5dinput_dll};."])
+    cmd.append(os.path.join(ROOT, "installer.py"))
+    run(cmd)
 
     setup_exe = os.path.join(DIST, "SFV_ControllerHooker_Setup.exe")
     print(f"\nBUILD COMPLETE:\n  {hooker_exe}\n  {setup_exe}")
